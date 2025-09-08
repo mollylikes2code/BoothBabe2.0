@@ -1,0 +1,391 @@
+/* ===== Rail stays the same (you can keep what you already have) ===== */
+.bb-rail{
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  background: rgba(255,255,255,0.65);
+  backdrop-filter: blur(6px);
+  border-top: 4px solid #7c64b7;
+  box-shadow: 0 -10px 24px rgba(122,87,184,0.35);
+  padding: 12px;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+}
+
+.bb-rail__track{
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0,1fr)); /* equal widths */
+  gap: 10px;
+
+  background: #e9eefc;
+  border: 2px solid #cbd9ff;
+  border-radius: 20px;
+  padding: 8px;
+  box-shadow:
+    inset 0 2px 0 rgba(255,255,255,0.8),
+    inset 0 -2px 0 rgba(124,100,183,0.12);
+}
+
+/* ===== Tabs: enforce uniform size ===== */
+.bb-tab{
+  display: grid;
+  grid-template-rows: 1fr auto;   /* icon row + label row */
+  justify-items: center;
+  align-items: center;
+  gap: 6px;
+
+  height: 64px;                   /* ✅ consistent height for all tabs */
+  padding: 8px 6px;
+
+  background: linear-gradient(180deg,#f8fbff 0%,#eef4ff 100%);
+  border: 2px solid #d7e3ff;      /* subtle; no active border emphasis */
+  border-radius: 14px;
+  color: #3a2b6a;
+  font-weight: 700;
+
+  box-shadow:
+    0 1px 0 rgba(255,255,255,0.9) inset,
+    0 2px 6px rgba(112,74,162,0.12);
+  transition: transform 120ms ease, filter 120ms ease;
+}
+
+.bb-tab:active { transform: translateY(1px) scale(0.99); }
+
+/* Icon + label sizing kept consistent */
+.bb-tab__iconwrap{ display:grid; place-items:center; height: 28px; }
+.bb-tab__icon{ width: 24px; height: 24px; display:block; }
+.bb-tab__label{ font-size: 11px; line-height: 1; white-space: nowrap; }
+
+/* ===== NEW: active state highlights the icon + label (not the border) ===== */
+.bb-tab--active{
+  /* keep the same border; emphasis goes to icon/text */
+  border-color: #d7e3ff;
+  background: linear-gradient(180deg,#ffffff 0%,#f1eaff 100%); /* a touch brighter */
+}
+
+.bb-tab--active .bb-tab__label{
+  color: #7c3aed; /* purple text */
+  text-shadow: 0 0 8px rgba(168,85,247,0.28);
+}
+
+.bb-tab--active .bb-tab__icon{
+  /* soft glow around the icon */
+  filter: drop-shadow(0 0 6px rgba(168,85,247,0.55))
+          drop-shadow(0 2px 4px rgba(122,87,184,0.25));
+  transform: translateY(-1px) scale(1.05);
+}
+
+/* Optional: a little hover love on desktop previews */
+@media (hover:hover){
+  .bb-tab:hover .bb-tab__icon{
+    filter: drop-shadow(0 0 5px rgba(168,85,247,0.35));
+  }
+}
+
+/* Very small phones */
+@media (max-width: 380px){
+  .bb-tab{ height: 58px; }
+  .bb-tab__icon{ width: 22px; height: 22px; }
+  .bb-tab__label{ font-size: 10px; }
+}
+:root{
+  /* one knob to resize all nav icons */
+  --bb-icon-size: 34px; /* try 36px or 40px if you want even bigger */
+}
+
+/* Each tab exactly the same size */
+.bb-tab{
+  height: 68px;                 /* consistent height */
+  padding: 8px 6px;
+  display: grid;
+  grid-template-rows: 1fr auto; /* icon row + label row */
+  justify-items: center;
+  align-items: center;
+}
+
+/* Icon: use the variable size; also catch older class if used anywhere */
+.bb-tab__icon,
+.bb-nav-icon{
+  width: var(--bb-icon-size);
+  height: var(--bb-icon-size);
+  display: block;
+}
+
+/* Label */
+.bb-tab__label{
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* Active: highlight the icon + label (not the border) */
+.bb-tab--active .bb-tab__label{
+  color: #7c3aed;
+  text-shadow: 0 0 8px rgba(168,85,247,0.28);
+}
+.bb-tab--active .bb-tab__icon{
+  filter: drop-shadow(0 0 6px rgba(168,85,247,0.55))
+          drop-shadow(0 2px 4px rgba(122,87,184,0.25));
+  transform: translateY(-1px) scale(1.05);
+}
+/* ====== Full-width minimal nav (no per-item rectangles) ====== */
+.bb-navwrap{
+  position: relative;
+  padding: 10px 12px 12px;
+  border-radius: 18px;
+}
+
+/* the glowing blue line behind the items */
+.bb-navline{
+  position: absolute;
+  top: 0; left: 10px; right: 10px;
+  height: 6px;
+  background: linear-gradient(90deg,#60a5fa,#93c5fd,#a78bfa);
+  border-radius: 999px;
+  box-shadow: 0 0 18px rgba(96,165,250,.45), 0 6px 16px rgba(167,139,250,.30);
+  pointer-events: none;
+}
+
+/* 4 equal columns; add 'gap: 0' so items touch */
+.bb-navgrid{
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+}
+
+/* each item is just icon + text, centered; no box background */
+.bb-navlink{
+  appearance: none; border: 0; background: transparent;
+  display: grid; place-items: center; gap: 4px;
+  padding: 14px 0 10px;
+  color: rgba(47,30,79,.75);              /* deep purple ink */
+  font-weight: 600;
+  transition: transform .12s ease, color .12s ease, text-shadow .12s ease;
+  position: relative;
+}
+
+/* make sure the icons follow currentColor */
+.bb-navlink .bb-nav-ico svg{
+  width: 22px; height: 22px;
+  stroke: currentColor; fill: none;
+}
+
+/* active = glow; still no rectangle */
+.bb-navlink.is-active{
+  color: #6d28d9;                          /* bright violet */
+  text-shadow: 0 0 16px rgba(109,40,217,.55);
+}
+
+/* little underline under JUST the active tab (for extra clarity) */
+.bb-navlink.is-active::after{
+  content:"";
+  position:absolute; bottom: 2px; left: 26%; right: 26%;
+  height: 3px; border-radius: 999px;
+  background: linear-gradient(90deg,#8b5cf6,#60a5fa);
+  box-shadow: 0 0 10px rgba(139,92,246,.6);
+}
+
+/* subtle hover—no rectangles */
+.bb-navlink:hover{
+  color: #5b4b8a;
+  transform: translateY(-1px);
+}
+
+.bb-nav-txt{
+  font-size: 12px;
+}
+
+/* keep the container background clean; remove any old pill/card look */
+.bb-nav, .bb-pillnav, .bb-rail, .bb-rail__track{
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+/* ====== Full-width pastel icon-bubble nav with active glow ====== */
+.bb-navwrap{
+  position: relative;
+  padding: 10px 12px 12px;
+  border-radius: 18px;
+}
+
+.bb-navgrid{
+  display: grid;
+  grid-template-columns: repeat(4, 1fr); /* stretch evenly */
+  gap: 0;
+}
+
+.bb-navlink{
+  appearance: none; border: 0; background: transparent;
+  display: grid; place-items: center; gap: 6px;
+  padding: 12px 0 8px;
+  color: #2f1e4f;           /* deep purple ink */
+  font-weight: 600;
+  transition: transform .12s ease, color .12s ease, text-shadow .12s ease;
+  position: relative;
+}
+
+/* pastel “bubble” behind each icon */
+.bb-nav-ico{
+  width: 68px; height: 42px; border-radius: 14px;
+  display: grid; place-items: center;
+  background: var(--bb-ico-bg, rgba(255,255,255,.18));
+  border: 1px solid rgba(255,255,255,.35);
+  box-shadow: 0 2px 8px rgba(0,0,0,.08), inset 0 1px 0 rgba(255,255,255,.25);
+  transform: translateY(0);
+  transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+}
+
+/* icons follow currentColor */
+.bb-nav-ico svg{ width: 22px; height: 22px; stroke: currentColor; fill: none; }
+
+/* label */
+.bb-nav-txt{ font-size: 12px; }
+
+/* gentle hover */
+.bb-navlink:hover{ transform: translateY(-1px); color: #5b4b8a; }
+.bb-navlink:hover .bb-nav-ico{ transform: translateY(-1px); }
+
+/* ACTIVE: glow text + icon bubble; no rectangles around the whole item */
+.bb-navlink.is-active{
+  color: #6d28d9; /* bright violet */
+  text-shadow: 0 0 14px rgba(109,40,217,.45);
+}
+.bb-navlink.is-active .bb-nav-ico{
+  border-color: rgba(139,92,246,.75);
+  box-shadow:
+    0 0 18px rgba(139,92,246,.60),
+    0 4px 14px rgba(34,211,238,.30),
+    inset 0 1px 0 rgba(255,255,255,.5);
+}
+
+/* per-tab pastel backgrounds (tweak to taste) */
+.bb-navlink[data-key="sales"]    .bb-nav-ico{ --bb-ico-bg: linear-gradient(180deg, rgba(173,216,230,.38), rgba(173,216,230,.16)); } /* moon: sky blue */
+.bb-navlink[data-key="snapshot"] .bb-nav-ico{ --bb-ico-bg: linear-gradient(180deg, rgba(167,139,250,.38), rgba(167,139,250,.16)); } /* sparkles: lavender */
+.bb-navlink[data-key="quick"]    .bb-nav-ico{ --bb-ico-bg: linear-gradient(180deg, rgba(255,182,193,.38), rgba(255,182,193,.16)); } /* comet: pink */
+.bb-navlink[data-key="settings"] .bb-nav-ico{ --bb-ico-bg: linear-gradient(180deg, rgba(186,230,253,.38), rgba(186,230,253,.16)); } /* orbit: aqua */
+
+/* neutralize any older pill/rail styles */
+.bb-rail, .bb-rail__track, .bb-pillnav{
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+/* === Connected pill bar + active glow (overrides) ==================== */
+
+/* 1) Wrap keeps a single bar behind all icons */
+.bb-navwrap{
+  position: relative;
+  padding: 14px 16px 20px;   /* top / sides / bottom */
+  border-radius: 22px;
+}
+
+/* the unified bar */
+.bb-navwrap::before{
+  content:"";
+  position:absolute;
+  left:10px; right:10px; bottom:10px;
+  height:58px;
+  background: linear-gradient(180deg, rgba(186,230,253,.65), rgba(167,139,250,.45));
+  border: 1px solid rgba(255,255,255,.55);
+  border-radius: 18px;
+  box-shadow:
+    0 8px 24px rgba(31,38,135,.18),
+    inset 0 1px 0 rgba(255,255,255,.55);
+  backdrop-filter: blur(6px);
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* grid: make tabs share the width evenly */
+.bb-navgrid{
+  position: relative;
+  z-index: 1;               /* above the bar */
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+}
+
+/* base tab: icon + label only (no per-item rectangle) */
+.bb-navlink{
+  appearance: none; border: 0; background: transparent;
+  display: grid; place-items: center; gap: 6px;
+  padding: 12px 0 8px;
+  color: #2f1e4f;
+  font-weight: 600;
+  position: relative;
+  transition: transform .12s ease, color .12s ease, text-shadow .12s ease;
+}
+
+/* icon follows currentColor; no individual bubble */
+.bb-navlink .bb-nav-ico{
+  width: 28px; height: 28px;
+  display: grid; place-items: center;
+  border: 0; background: transparent; box-shadow: none;
+}
+.bb-navlink .bb-nav-ico svg{ width: 22px; height: 22px; stroke: currentColor; fill: none; }
+
+.bb-nav-txt{ font-size: 12px; }
+
+.bb-navlink:hover{ transform: translateY(-1px); color: #5b4b8a; }
+
+/* 2) Active state – glow the icon/text and add a small highlight capsule */
+.bb-navlink.is-active{
+  color: #6d28d9;
+  text-shadow: 0 0 14px rgba(109,40,217,.45);
+}
+
+/* the little glowing capsule behind the active icon/text */
+.bb-navlink.is-active::after{
+  content:"";
+  position:absolute;
+  left:50%; transform: translateX(-50%);
+  bottom: 16px;               /* sits on the bar */
+  width: 84px; height: 40px;
+  border-radius: 12px;
+  background:
+    radial-gradient(60% 80% at 50% 30%, rgba(255,255,255,.55), transparent 70%),
+    linear-gradient(180deg, rgba(139,92,246,.35), rgba(96,165,250,.35));
+  border: 1px solid rgba(139,92,246,.75);
+  box-shadow:
+    0 0 22px rgba(139,92,246,.55),
+    inset 0 1px 0 rgba(255,255,255,.6);
+  z-index: -1;                /* behind the icon/text but above the bar */
+}
+
+/* 3) Neutralize older per-tab pastel bubbles from earlier step */
+.bb-navlink[data-key] .bb-nav-ico{
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* keep any legacy rail/pill styles from interfering */
+.bb-rail, .bb-rail__track, .bb-pillnav{
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+/* --- Nuke old per-item boxes/links so only the connected bar shows --- */
+.bb-navwrap a, .bb-navwrap button {
+  color: inherit !important;
+  text-decoration: none !important;
+}
+
+/* old pill/rail item boxes */
+.bb-rail, .bb-rail__track, .bb-pillnav {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.bb-rail .bb-tab, .bb-pillnav .bb-tab, .bb-rail__track .bb-tab,
+.bb-navitem, .bb-navitem a {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+/* if the old pills drew extra pseudo elements, hide them */
+.bb-rail .bb-tab::before, .bb-rail .bb-tab::after,
+.bb-navitem::before, .bb-navitem::after { display: none !important; }
+
+/* keep our connected bar layout tight */
+.bb-navwrap { padding-bottom: 20px; }
+.bb-navgrid  { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; }
